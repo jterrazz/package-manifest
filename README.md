@@ -1,6 +1,6 @@
 # @jterrazz/manifest
 
-Your site's presence, declared once. The manifest declares identity, pages and discovery; the projections derive every machine-facing surface from it (identity JSON-LD, image JSON-LD, sitemap, robots.txt, llms.txt), and the audit (run through `specification.website()` from `@jterrazz/test`) verifies the live site against it.
+A web presence manifest describes your site's identity, pages and discovery rules. The package derives identity and image JSON-LD, the sitemap, robots.txt and llms.txt from that declaration. Its audit checks the live site against the declaration through `specification.website()` from `@jterrazz/test`.
 
 ## Install
 

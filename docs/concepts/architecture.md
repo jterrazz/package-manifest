@@ -1,6 +1,6 @@
 # Architecture
 
-`@jterrazz/manifest` is a site's presence declared once and projected into every machine-facing surface, with an audit that checks a live site against the declaration. Two published entries carry that: the model and its projections, and the audit rule pack.
+`@jterrazz/manifest` projects a web presence manifest into the files and structured data that describe a site. Its audit compares the live site with that declaration. Two published entries carry that: the model and its projections, and the audit rule pack.
 
 ## The two entries
 

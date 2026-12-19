@@ -1,6 +1,6 @@
 # Agent brief: `@jterrazz/manifest`
 
-The manifest declares, the projections derive, the audit verifies: a site's presence declared once, projected into every machine-facing surface, checked against the live site. Two entries: `.` (model and projections), `./testing` (`audit.website`, run through `specification.website()`). This file **routes**; it does not restate what the corpus already says.
+This package owns the web presence manifest. Use `.` for the model and projections and `./testing` for `audit.website` through `specification.website()`. The platform's `manifest` Helm chart has a separate owner and deployment contract.
 
 ## Where knowledge lives (route here first)
 
