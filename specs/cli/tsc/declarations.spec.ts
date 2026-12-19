@@ -11,8 +11,8 @@ describe('declarations', () => {
             .link('@jterrazz/manifest', packed())
             .link('@jterrazz/test')
             .link('vitest')
-            .link('typescript')
-            .exec('node_modules/typescript/bin/tsc --project .');
+            .link('tsrs')
+            .exec('node_modules/tsrs/bin/tsrs --project .');
 
         // Then - the compiler reports nothing: no unmarked line fails, and no marked one compiles
         expect(result.exitCode).toBe(0);
