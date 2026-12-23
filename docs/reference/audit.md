@@ -1,41 +1,70 @@
 # Audit
 
-`@jterrazz/manifest/testing` ships `audit.website(website, site, { expect, test })`: eleven tests that verify a running or deployed site against its own declaration. A consumer calls it in a website spec, with the handle `specification.website()` of `@jterrazz/test` returns and vitest's `expect` and `test`, which the rules register with and assert through:
+Eleven tests that compare your live site with what you declared, and what to look at when one
+fails. [Getting started](../start/getting-started.md#4-check-the-real-site) shows how to run
+them.
 
 ```ts
-// specs/website/manifest/manifest.spec.ts
-import { audit } from '@jterrazz/manifest/testing';
-import { expect, test } from 'vitest';
-
-import { site } from '../../../manifest.config.js';
-import { website } from '../website.specification.js';
-
 audit.website(website, site, { expect, test });
 ```
 
-There are no options and no skip list: the declaration conditions the rules, so `channels/feed` asks for a feed exactly when `channels.feed` is declared. Each rule is a test named after what it guards, so a failure reads as a finding: the rule, then what the site answered.
+`website` comes from `specification.website()` of `@jterrazz/test`, `site` is your
+declaration, and `expect` and `test` are vitest's.
 
-| Rule                                 | Passes when                                                                                                                                                                                                |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manifest/canonical-host`            | the homepage answers 200 and its canonical is `<address>/`                                                                                                                                                 |
-| `manifest/hreflang-self-and-default` | the homepage declares an alternate per declared locale, and `x-default` at `<address>/`                                                                                                                    |
-| `identity/single-person`             | the homepage's JSON-LD holds exactly one `Person`, at `<address>/#person`, with the declared name                                                                                                          |
-| `discovery/robots-serves-sitemap`    | `robots.txt` answers 200, names `<address>/sitemap.xml` and disallows each hidden path                                                                                                                     |
-| `discovery/ai-crawlers-policy`       | `robots.txt` names `GPTBot` exactly when the policy is `blocked`                                                                                                                                           |
-| `channels/llms-index`                | `llms.txt` answers 200 and opens on `# <name>` when declared, 404 when not                                                                                                                                 |
-| `channels/feed`                      | `/feed.xml` answers 200 when declared, 404 when not                                                                                                                                                        |
-| `sharing/card-reachable`             | the homepage's `og:image` is the declared card, and the card answers 200                                                                                                                                   |
-| `identity/named-in-title`            | the homepage title holds the identity's name                                                                                                                                                               |
-| `images/credit-licensed`             | every `ImageObject` in the JSON-LD of the homepage and of each page the sitemap lists that carries `creator`, `creditText`, `copyrightNotice` or `license` also carries `license` and `acquireLicensePage` |
-| `quality/console-silence`            | the homepage renders with no console error                                                                                                                                                                 |
+There are no options, and no list of rules to skip. Your declaration decides: say
+`feed: false`, and the audit expects `/feed.xml` to answer 404. A skip list would let the file
+and the site disagree in silence.
 
-`images/credit-licensed` is the one rule that leaves the homepage: images live on gallery and article pages, so it reads each page `/sitemap.xml` lists (its `<loc>` entries; a nested sitemap index is not followed) and names the page beside each offending image. A site serving no sitemap is audited on its homepage alone, and an image on a page the sitemap omits is not seen.
+## The rules
 
-A rule that reads markup (the head's canonical, alternates, `og:image` and title, the JSON-LD) reads it as the server sends it, over `.fetch()`, following each redirect to the document it lands on, as a crawler that runs no script does: a tag or a JSON-LD block a script injects is not seen. Only `quality/console-silence` renders the homepage, since a console error exists only in a browser: a site is rendered once per audit, and the server never has to render the sitemap's pages (or encode their images) for a browser.
+| Rule                                 | Passes when                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| `manifest/canonical-host`            | The homepage answers 200, and says its address is `<address>/`                     |
+| `manifest/hreflang-self-and-default` | The homepage links every language you declared, and `x-default` is `<address>/`    |
+| `identity/single-person`             | The homepage describes exactly one person, `<address>/#person`, with your name     |
+| `identity/named-in-title`            | Your name is in the homepage title                                                 |
+| `discovery/robots-serves-sitemap`    | `robots.txt` answers 200, names `<address>/sitemap.xml` and hides each hidden path |
+| `discovery/ai-crawlers-policy`       | `robots.txt` names `GPTBot` when you chose `blocked`, and not otherwise            |
+| `channels/llms-index`                | `llms.txt` answers 200 and holds `# <name>` if declared, and 404 if not            |
+| `channels/feed`                      | `/feed.xml` answers 200 if declared, and 404 if not                                |
+| `sharing/card-reachable`             | The homepage's `og:image` is your card, and the card answers 200                   |
+| `images/credit-licensed`             | Every credited image has a license, and a page to acquire it                       |
+| `quality/console-silence`            | The homepage opens in a browser with no console error                              |
 
-The rules are written against `@jterrazz/test` 19's result accessors, a devDependency of the consumer and no peer of this package: the entry imports neither it nor vitest at run time, so a site's production tree holds neither. `quality/console-silence` renders in Playwright's Chromium, an optional peer of `@jterrazz/test` the consumer installs.
+## Read a failure
 
-## Related
+The rule's name comes first, then what you declared (`-`) and what the site said (`+`):
 
-- [Projections](projections.md): what the surfaces the rules read hold, when a site projects them.
-- [Test](../guides/test.md): how this package proves the rules pass and fail.
+```text
+discovery/robots-serves-sitemap
+-   "namesSitemap": true,
++   "namesSitemap": false,
+    "status": 200,
+-   "unhidden": [],
++   "unhidden": [
++     "/go/",
++   ],
+```
+
+This `robots.txt` forgets the sitemap, and leaves `/go/` open. The usual cause is a file
+written by hand that should come from [a projection](projections.md).
+
+## What it reads, and what it cannot see
+
+- **The page as the server sends it.** It follows redirects and runs no script, like a simple
+  crawler. A tag added later by JavaScript is not seen. Only `quality/console-silence` uses a
+  browser, once.
+- **The homepage, mostly.** Images live elsewhere, so `images/credit-licensed` also reads each
+  page listed in `/sitemap.xml`, and names the page beside the image. It does not follow a
+  sitemap that points to other sitemaps. A page the sitemap forgets is not checked.
+- **An unprefixed homepage.** Two rules expect it at `<address>/`. With `prefixMain: true`,
+  your addresses start with `/en/`, and those rules do not follow.
+
+An image counts as credited when it carries `creator`, `creditText`, `copyrightNotice` or
+`license`. It then needs both `license` and `acquireLicensePage`.
+
+## What it needs
+
+`@jterrazz/test` 19, vitest and Playwright's Chromium, installed as development dependencies of
+your site. This package declares none of them, so
+[your production site stays free of them](../concepts/architecture.md#the-audit-adds-nothing-to-your-site).

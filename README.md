@@ -1,14 +1,50 @@
 # @jterrazz/manifest
 
-A web presence manifest describes your site's identity, pages and discovery rules. The package derives identity and image JSON-LD, the sitemap, robots.txt and llms.txt from that declaration. Its audit checks the live site against the declaration through `specification.website()` from `@jterrazz/test`.
+You describe your website once, and this package writes what search engines and
+AI assistants read about it. Then it checks that the live site really says so.
 
-## Install
+## Why it exists
+
+A site introduces itself to machines in many places: a sitemap, `robots.txt`, a
+hidden block saying who the author is, the French address of each page. Each is
+usually written by hand, in its own file.
+
+They drift apart, and nothing looks broken. You move to a new domain, the pages
+work, and the sitemap still lists the old address. Google finds out before you do.
+
+## How it works
+
+One file states the facts: your address, your name, your languages. Everything
+else is computed from it, so two places cannot disagree.
+
+```text
+     manifest.config.ts
+  who you are, where you live
+             │
+             ▼
+  sitemap, robots.txt, llms.txt,
+      identity, image credits
+             │
+             ▼
+         your live site
+             │
+             ▼
+  the audit: eleven tests, does the
+   site say what the file says?
+```
+
+- **The functions are plain.** Each takes your declaration and returns data or
+  text. They work with any framework, and none reads your content.
+- **The audit is a set of tests** you run on your built or deployed site.
+  [The eleven rules](docs/reference/audit.md).
+
+## Try it
+
+You need Node 24 or later.
 
 ```sh
 npm install @jterrazz/manifest
 ```
-
-## Declare
 
 ```ts
 // manifest.config.ts
@@ -21,7 +57,7 @@ export const site = defineSite({
         name: 'Ada Lovelace',
         headline: 'Engineer',
         occupation: 'Software engineer',
-        profiles: [],
+        profiles: ['https://github.com/ada'],
     }),
     voice: { description: 'Notes on engines and numbers.' },
     sharing: { card: { image: '/og.png' } },
@@ -30,37 +66,49 @@ export const site = defineSite({
 });
 ```
 
-## Project
-
-The projections are plain functions of the declaration and of the pages a site lists (`projectIdentityGraph`, `projectSitemap`, `projectRobots`, `projectLlms`), for any framework.
-
 ```ts
-const pages = [articlesProvider, pagesProvider].flatMap((provide) => provide());
-projectSitemap(site, pages); // SitemapEntry[]
-projectRobots(site); // RobotsProjection
-projectLlms(site, pages); // string
+// try.ts
+import { projectRobots } from '@jterrazz/manifest';
+
+import { site } from './manifest.config.ts';
+
+console.log(JSON.stringify(projectRobots(site), null, 2));
 ```
 
-## Verify
-
-```ts
-// specs/website/manifest/manifest.spec.ts
-import { audit } from '@jterrazz/manifest/testing';
-import { expect, test } from 'vitest';
-audit.website(website, site, { expect, test }); // website from specification.website() (@jterrazz/test 19)
+```sh
+node try.ts
 ```
 
-The model speaks the language of intent; the projections speak the language of standards. The domain knowledge (SEO, GEO, structured data, content) ships as agent skills in [`skills/`](skills/).
+```json
+{
+    "rules": [
+        {
+            "allow": "/",
+            "disallow": ["/api/"],
+            "userAgent": "*"
+        }
+    ],
+    "sitemap": "https://example.com/sitemap.xml"
+}
+```
 
-## Documentation
+[Getting started](docs/start/getting-started.md) goes on from here, to a page in
+your sitemap and an audit of your site.
 
-The manual lives in [`docs/`](docs/README.md):
+## Find your way
 
-- [Architecture](docs/concepts/architecture.md): the two entries, the model and the projections, the audit entry.
-- [Develop](docs/guides/develop.md): the declaration, the gestures, where a new file goes.
-- [Test](docs/guides/test.md): the specs from the tarball and the audit spec.
-- [Release](docs/guides/release.md): what publishes the package, and the `@jterrazz/test` major it follows.
-- [Projections](docs/reference/projections.md): URL policy, identity and image JSON-LD, sitemap, robots, llms.txt.
-- [Audit](docs/reference/audit.md): the eleven rules of `audit.website`.
+| You want to                     | Read                                             |
+| ------------------------------- | ------------------------------------------------ |
+| Describe your site and audit it | [Getting started](docs/start/getting-started.md) |
+| Know what each function gives   | [Projections](docs/reference/projections.md)     |
+| Understand a rule that fails    | [Audit](docs/reference/audit.md)                 |
+| Understand how it is built      | [Architecture](docs/concepts/architecture.md)    |
+| Change this package             | [Develop](docs/guides/develop.md)                |
+| See every page                  | [The map](docs/README.md)                        |
 
-MIT © [Jean-Baptiste Terrazzoni](https://github.com/jterrazz)
+What a tool cannot judge, such as a good title or content worth citing, is written as
+skills for coding agents, in [`skills/`](skills/).
+
+## License
+
+[MIT](LICENSE)

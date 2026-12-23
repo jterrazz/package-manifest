@@ -1,35 +1,79 @@
 # Architecture
 
-`@jterrazz/manifest` projects a web presence manifest into the files and structured data that describe a site. Its audit compares the live site with that declaration. Two published entries carry that: the model and its projections, and the audit rule pack.
+Your site is described in your words, then translated into each standard. Keeping the two
+apart is why you never write "hreflang", and why a new standard costs you nothing.
 
-## The two entries
+## Follow one article to Google
 
-`package.json#exports` publishes two ESM entries, each built by `typescript build` from the source the entry grammar names:
+You publish "The first engine" in English and French. Your code lists it as a page of kind
+`article`, at `/articles/first-engine`, in `en` and `fr`. That is all you say.
 
-| Entry       | Built from             | Ships                                                                 |
-| ----------- | ---------------------- | --------------------------------------------------------------------- |
-| `.`         | `src/index.ts`         | the model and the projections                                         |
-| `./testing` | `src/index.testing.ts` | the audit rule pack, `audit.website` ([Audit](../reference/audit.md)) |
+```text
+    your content
+         │ you list the pages
+         ▼
+  the model: what exists
+  "an article, in en and fr"
+         │ translated by
+         ▼
+  the projections: one per standard
+  sitemap │ robots │ llms │ JSON-LD
+         │ served by your site
+         ▼
+  the audit reads it back
+```
 
-The package declares no peer. `./testing` imports no test package at run time: the consumer hands it vitest's `test` and `expect`, and `@jterrazz/test` is named only in its types (`import type`, erased from `dist/`). A peer, even an optional one, is counted production by npm once installed, so a site's production tree would carry the test toolchain the audit runs on; this way it carries none of it.
+1. `projectSitemap` gives two addresses, each naming the other, at priority 0.8, because
+   that is what an article gets.
+2. `projectLlms` lists the English one, your main language.
+3. Your site serves both. Google reads the first, an assistant the second.
+4. The audit fetches your site as a stranger would, and compares it with what you declared.
 
-## Model and projections
+## The model says what you mean
 
-The `.` entry re-exports two layers, and the dependency runs one way:
+`src/model/` holds `defineSite`, `person`, `page` and the rules for addresses. It names no
+standard: no Open Graph, no schema.org, no sitemap. Standards change, and your
+declaration should not have to.
 
-- **The model** (`src/model/`) speaks the language of intent: `defineSite`, `person`, `page`, and the URL policy (`urlFor`, `alternatesFor`). It names no standard (no Open Graph, no schema.org, no sitemap shape) and holds only what a projection or an audit rule reads: a field nothing reads is not declared.
-- **The projections** (`src/projections/`) speak the language of standards, one file per surface, each reading the model and never the other way: the identity graph (`json-ld.ts`), the sitemap (`sitemap.ts`), robots.txt (`robots.ts`) and llms.txt (`llms.ts`). What each produces is [Projections](../reference/projections.md)'s.
+It also holds only what something reads. A field nothing reads would look like it works,
+and do nothing.
 
-Every page carries a `PageKind` (`article`, `collection`, `gallery`, `home`, `profile`, `software`), and `KIND_DEFAULTS` is the one table that turns a kind into a sitemap priority and change frequency: a page declared is a page fully projected, with no per-page ceremony at the call site.
+Every page has one of six kinds: `home`, `article`, `collection`, `software`, `gallery`,
+`profile`. One table, `KIND_DEFAULTS`, turns a kind into a sitemap priority and frequency,
+so you decide that once and never per page.
 
-The package never reads content. A consumer implements `PageProvider`, a function listing the pages of its own content sources, and hands the providers to the projections.
+## The projections speak the standards
 
-## The audit entry
+`src/projections/` has one file per surface: `json-ld.ts`, `sitemap.ts`, `robots.ts` and
+`llms.ts`. Each reads the model. The model never reads them.
 
-`src/index.testing.ts` exports `audit`, a closed namespace in the shape of `@jterrazz/test`'s `specification`: one method, `audit.website(website, site, { expect, test })`, no options and no skip list, since the declaration itself conditions the rules. It registers eleven tests in the consumer's own website spec, with the `test` and `expect` the consumer hands in (an `AuditRunner`: vitest's own), each driving the `WebsiteSpecification` handle the consumer built; `src/audit/markup.ts` reads what a served page declares off its markup, for the rules that need no browser. This entry is the one place production code names a test package, `@jterrazz/test`, and only for its types; `studio.config.ts` allows it (`test.production.allow`), with the reason, for the whole package, since the allow cannot name an entry ([Develop § The declaration](../guides/develop.md#the-declaration)).
+All of them ask the same file, `src/model/urls.ts`, for an address. That is how the sitemap
+and the language links cannot disagree.
 
-## Related
+## Your content stays yours
 
-- [Develop](../guides/develop.md): where a new file goes when it adds to one of these layers.
-- [Projections](../reference/projections.md): what each projection produces.
-- [Audit](../reference/audit.md): the eleven rules, and how a consumer runs them.
+The package never opens your files or your database. You write a `PageProvider`, a function
+that lists your pages, and pass the list on. Any framework and any content source fit.
+
+## The audit adds nothing to your site
+
+There are two imports:
+
+| Import                       | Source                 | Holds                         |
+| ---------------------------- | ---------------------- | ----------------------------- |
+| `@jterrazz/manifest`         | `src/index.ts`         | The model and the projections |
+| `@jterrazz/manifest/testing` | `src/index.testing.ts` | The audit, `audit.website`    |
+
+The audit needs a test runner, and you hand it yours: vitest's `test` and `expect`. The
+package names `@jterrazz/test` in its types only, and declares no peer dependency.
+
+That is deliberate. npm counts an installed peer, even an optional one, as a production
+dependency, so your live site would carry a whole test toolchain.
+
+`src/audit/markup.ts` reads the served HTML for the rules. It runs no script, like a crawler.
+
+## Next
+
+- [Projections](../reference/projections.md) gives the exact output of each function.
+- [Audit](../reference/audit.md) lists the rules that read it back.
+- [Develop](../guides/develop.md) says where a new file goes in this layout.

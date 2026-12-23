@@ -1,30 +1,44 @@
 # Release
 
-This repository ships one thing: the npm package `@jterrazz/manifest`, published to the public registry. There is no service, no image and no infrastructure of its own: releasing it is the whole of shipping it, and this guide is how it is cut and who cuts it.
+Publishing takes one gesture: the maintainer creates a GitHub Release. The npm package
+`@jterrazz/manifest` is all this repository ships.
 
-## What a merge to `main` does
+## A merge publishes nothing
 
-Nothing that reaches a consumer. `.github/workflows/check.yaml` runs on every push and pull request to `main` and calls the shared `studio-actions` check workflow (build, lint, test, mutation) with `browsers: true`, since the audit spec renders pages in a headless Chromium. A green `main` is a publishable tree, not a published one.
+`check.yaml` runs on every pull request and every push to `main`: build, lint, tests and
+mutation, with a browser for the audit. A green `main` could be published. It is not, so you can
+merge without a site noticing.
 
-## What publishes
+## Publish a version
 
-`.github/workflows/publish.yaml` fires on `release: created` and calls the shared `publish-npm.yaml` workflow with npm provenance (`id-token: write`). Exactly one gesture publishes, and a human makes it: cutting a GitHub Release.
+These steps are the maintainer's.
 
-The sequence, in order:
+1. **Merge the change**, and wait for `main` to be green.
+2. **Raise `version`** in `package.json` and the lockfile, on `main`.
+3. **Rehearse it.** This runs the checks on Linux, as the release will. It needs Docker.
 
-1. the change merges to `main` and validates green;
-2. `version` in `package.json` (and the lockfile) is bumped on `main`;
-3. `make rehearse` runs the gate on that commit as the runner will, on Linux ([A rehearsal on Linux](https://github.com/jterrazz/package-typescript/blob/main/docs/reference/commands.md#a-rehearsal-on-linux)), and exits 0;
-4. the owner tags `vX.Y.Z` and creates the GitHub Release;
-5. the workflow publishes to npm, with provenance.
+    ```sh
+    make rehearse
+    ```
 
-Steps 2 to 5 are the owner's. A contributor never bumps the version inside a feature branch: two branches in flight would both claim the same number, and the tag is what the registry answers to.
+    It exits 0. [A rehearsal on Linux](https://github.com/jterrazz/package-typescript/blob/main/docs/reference/commands.md#a-rehearsal-on-linux)
+    says what it covers.
 
-## The `@jterrazz/test` major
+4. **Tag it** `vX.Y.Z`, and create the GitHub Release from the tag.
 
-The `./testing` entry is written against `@jterrazz/test`'s accessors, so it follows that package's major, held as a devDependency (no peer: a peer would count as production in every site): a site whose specs run the audit on another major fails on this package, not on its own code. A new `@jterrazz/test` major is taken here, and released, before the sites that run the audit take it.
+`publish.yaml` then publishes to npm with provenance, a public record of which commit built the
+package.
 
-## Related
+Never raise the version in a feature branch. Two branches open at once would claim the same
+number.
 
-- [Test](test.md): what `check.yaml` runs.
-- [Develop](develop.md): the gates a merge must pass.
+## Follow the test package
+
+The audit is written for one major of `@jterrazz/test`, today 19. When 20 comes out, move this
+package first and release it, then the sites. The other way round, a site's audit fails and the
+fault is here, not in the site.
+
+## Next
+
+- [Test](test.md) details what runs before a release.
+- [Develop](develop.md) lists the commands a change must pass.
