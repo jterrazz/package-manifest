@@ -1,28 +1,31 @@
-# The @jterrazz/manifest manual
+# Documentation map
 
-A site's presence declared once, projected into every machine-facing surface, and audited on the live site. What the package is and how a site starts using it is the repository's README; this page lists every page of the manual, by what the reader came to do.
+Every page of the manual, by what you came to do. New here? The
+[README](../README.md) says what the package is, in one screen.
 
-## Guides
+## Start
 
-| Page                         | Answers                                                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------------------- |
-| [Develop](guides/develop.md) | Changing the package: the declaration, the gestures, where a new file goes, what it owes    |
-| [Test](guides/test.md)       | Proving a change: the specs that install the tarball, the audit spec, the mutations         |
-| [Release](guides/release.md) | How the package is published, who cuts a release, and the `@jterrazz/test` major it follows |
+- [Getting started](start/getting-started.md): describe your site, serve what machines
+  read, and audit it.
 
-## Concepts
+## Understand
 
-| Page                                     | Answers                                                             |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| [Architecture](concepts/architecture.md) | The two entries, the model and the projections, and the audit entry |
+- [Architecture](concepts/architecture.md): follow one article from your declaration to
+  Google, and see why the package never reads your content.
 
-## Reference
+## Look up
 
-| Page                                    | Answers                                                                                |
-| --------------------------------------- | -------------------------------------------------------------------------------------- |
-| [Projections](reference/projections.md) | The URL policy, and what identity and image JSON-LD, sitemap, robots and llms.txt hold |
-| [Audit](reference/audit.md)             | The eleven rules of `audit.website`, and how a consumer runs them                      |
+- [Projections](reference/projections.md): the declaration, and exactly what each function
+  gives.
+- [Audit](reference/audit.md): the eleven rules, and what to repair when one fails.
+
+## Change the package
+
+- [Develop](guides/develop.md): set it up, and find where a new file goes.
+- [Test](guides/test.md): how a change is proved on a real consumer.
+- [Release](guides/release.md): what publishes a version.
 
 ## Decisions
 
-The records of decisions this package alone took are in [`decisions/`](decisions/), numbered in the order they were taken, the mold `_template.md` beside them. A decision spanning several repositories is recorded by the corpus that spans them.
+- [Decision records](decisions/): why it is built this way. None is written yet; the
+  [template](decisions/_template.md) waits for the first.
