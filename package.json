@@ -3,7 +3,7 @@
     "version": "0.6.1",
     "description": "Your site's presence, declared once: a manifest projected into every machine-facing surface (identity JSON-LD, sitemap, robots, llms.txt), with an audit that verifies the live site against it.",
     "license": "MIT",
-    "author": "Jean-Baptiste Terrazzoni <contact@jterrazz.com>",
+    "author": "Jean-Baptiste Terrazzoni <me@jterrazz.com>",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/jterrazz/package-manifest.git"
