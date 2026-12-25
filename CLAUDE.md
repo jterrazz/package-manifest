@@ -1,8 +1,5 @@
 # Agent brief: `@jterrazz/manifest`
 
-**Read [the constitution](CONSTITUTION.md) first.** It says what the maintainer expects of this project, and it wins
-over the code and every other page. Never edit it: when a task goes against it, stop and ask.
-
 This package owns the web presence manifest. Use `.` for the model and projections and `./testing` for `audit.website` through `specification.website()`. The platform's `manifest` Helm chart has a separate owner and deployment contract.
 
 ## Where knowledge lives (route here first)
