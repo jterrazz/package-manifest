@@ -56,6 +56,19 @@ exception covers every file, because it cannot name one import path. So it is up
 your reviewer to keep it to `import type`, in `src/index.testing.ts` and `src/audit/`. A real
 import would send a test tool to every live site.
 
+## Two versions are held above what a tool asks for
+
+`overrides` in `package.json` lifts `semver` and `qs`. The tools we use here still ask for a version with a
+known flaw. Remove a line once its tool has moved on:
+
+| Line                 | Remove it when                                                          |
+| -------------------- | ----------------------------------------------------------------------- |
+| `dependency-cruiser` | `@jterrazz/typescript` brings `dependency-cruiser` 18.8 or later        |
+| `typed-rest-client`  | Stryker, which runs the mutation, brings one that asks for a fixed `qs` |
+
+`npm audit` still names `minimatch` 10. Only version 11 fixes it, and Stryker asks for 10. It reads only this
+repository's own patterns, and none of it is in the published package.
+
 ## Next
 
 - [Test](test.md) shows how your change is proved on a real consumer.
