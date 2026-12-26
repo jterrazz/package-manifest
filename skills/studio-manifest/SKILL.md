@@ -24,7 +24,7 @@ import { expect, test } from 'vitest';
 audit.website(website, site, { expect, test }); // website from specification.website() (@jterrazz/test 19)
 ```
 
-A closed namespace in the shape of `specification`: one method per subject, no options, no skip list: the manifest itself conditions the rules (`channels/feed` runs exactly when declared). Eleven named rules (manifest/canonical-host, hreflang, identity/single-person, identity/named-in-title, discovery, channels, sharing, images/credit-licensed, quality/console-silence) run against the built or deployed site. A failure reads as a finding: the rule, then what the site answered. The rules and what each checks: `docs/reference/audit.md`.
+The audit runs every rule against the built or deployed site. Turning off a channel changes the expected response. For example, `channels/feed` checks that `/feed.xml` returns 200 when enabled and 404 when disabled. See `docs/reference/audit.md` in the package repository for the full list.
 
 ## Boundaries
 
