@@ -64,8 +64,9 @@ There are two imports:
 | `@jterrazz/manifest`         | `src/index.ts`         | The model and the projections |
 | `@jterrazz/manifest/testing` | `src/index.testing.ts` | The audit, `audit.website`    |
 
-The audit needs a test runner, and you hand it yours: vitest's `test` and `expect`. The
-package names `@jterrazz/test` in its types only, and declares no peer dependency.
+Give the audit your own `test` and `expect`, and a website handle with `fetch` and `visit`.
+The audit reads the status, redirect location and text from a fetch, and browser errors
+from a visit. Its declarations need no test framework or peer dependency.
 
 That is deliberate. npm counts an installed peer, even an optional one, as a production
 dependency, so your live site would carry a whole test toolchain.

@@ -24,7 +24,7 @@ import { expect, test } from 'vitest';
 audit.website(website, site, { expect, test }); // website from specification.website() (@jterrazz/test 19)
 ```
 
-The audit runs every rule against the built or deployed site. Turning off a channel changes the expected response. For example, `channels/feed` checks that `/feed.xml` returns 200 when enabled and 404 when disabled. See `docs/reference/audit.md` in the package repository for the full list.
+The handle supplies `fetch` and `visit`. The audit runs every rule against the built or deployed site. Turning off a channel changes the expected response. For example, `channels/feed` checks that `/feed.xml` returns 200 when enabled and 404 when disabled. See `docs/reference/audit.md` in the package repository for the full list.
 
 ## Boundaries
 

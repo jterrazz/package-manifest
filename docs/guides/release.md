@@ -34,9 +34,9 @@ number.
 
 ## Follow the test package
 
-The audit is written for one major of `@jterrazz/test`, today 19. When 20 comes out, move this
-package first and release it, then the sites. The other way round, a site's audit fails and the
-fault is here, not in the site.
+The compatibility test uses `@jterrazz/test` 19. Before updating the sites to a new major,
+compile its website handle against the packaged audit. If the handle changes, update and
+release the audit first.
 
 ## Next
 

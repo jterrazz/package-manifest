@@ -10,12 +10,26 @@ describe('declarations', () => {
             .fixture(directory('./__fixtures__/consumer/'))
             .link('@jterrazz/manifest', packed())
             .link('@jterrazz/test')
+            .link('@types/node')
             .link('vitest')
             .link('tsrs')
             .exec('node_modules/tsrs/bin/tsrs --project .');
 
         // Then - the compiler reports nothing: no unmarked line fails, and no marked one compiles
-        expect(result.exitCode).toBe(0);
         expect(result.stdout.text).toBe('');
+        expect(result.exitCode).toBe(0);
+    });
+
+    test('the audit declarations compile without a test framework installed', async () => {
+        // Given - a site with just the two website operations the rules use
+        const result = await cli
+            .fixture(directory('./__fixtures__/standalone/'))
+            .link('@jterrazz/manifest', packed())
+            .link('tsrs')
+            .exec('node_modules/tsrs/bin/tsrs --project .');
+
+        // Then - every declaration resolves with only the package and compiler
+        expect(result.stdout.text).toBe('');
+        expect(result.exitCode).toBe(0);
     });
 });

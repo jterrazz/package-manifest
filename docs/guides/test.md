@@ -22,7 +22,7 @@ A file missing from the package then fails here, and not in someone's site. Afte
 | `node/sitemap.spec.ts`     | One entry per page and language, each kind's priority, no invented date              |
 | `node/robots.spec.ts`      | Hidden paths, and one closed door per AI crawler under `blocked`                     |
 | `node/llms.spec.ts`        | Articles and software, in a language each exists in, optional lines only if declared |
-| `tsc/declarations.spec.ts` | A TypeScript consumer compiles, and wrong calls are refused                          |
+| `tsc/declarations.spec.ts` | The audit compiles with and without test packages, and wrong calls are refused       |
 | `vitest/audit.spec.ts`     | Every rule passes on a healthy site, and fails on a broken one, with its evidence    |
 
 ## The audit is tested on small sites

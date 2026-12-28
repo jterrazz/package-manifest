@@ -36,6 +36,7 @@ else is computed from it, so two places cannot disagree.
 - **The functions are plain.** Each takes your declaration and returns data or
   text. They work with any framework, and none reads your content.
 - **The audit is a set of tests** you run on your built or deployed site.
+  Pass a site handle with `fetch` and `visit` and your own test runner.
   [The eleven rules](docs/reference/audit.md).
 
 ## Try it

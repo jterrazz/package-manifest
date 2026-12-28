@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "noEmit": true,
+        "types": [],
+        "strict": true,
+        "target": "esnext"
+    },
+    "include": ["consumer.ts"]
+}
