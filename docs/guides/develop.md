@@ -51,10 +51,9 @@ A public name keeps a one-line description. Other comments are rare, and say the
 `studio.config.ts` says this is a Node library tested with `@jterrazz/test`. `make fix` writes
 each tool's config from it, so never edit those by hand.
 
-It holds one exception: this package may name `@jterrazz/test`, for the audit's types. The
-exception covers every file, because it cannot name one import path. So it is up to you and
-your reviewer to keep it to `import type`, in `src/index.testing.ts` and `src/audit/`. A real
-import would send a test tool to every live site.
+Keep both entries independent of test packages. The declaration specs compile the
+audit once with a real website handle and once with a small standalone adapter.
+The second case catches even a type-only dependency on a test framework.
 
 ## One version is held above what a tool asks for
 

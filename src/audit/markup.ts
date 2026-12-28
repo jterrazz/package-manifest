@@ -1,9 +1,17 @@
-import type { WebsiteSpecification } from '@jterrazz/test';
+/** The two operations and response fields the audit reads from a site. */
+export interface AuditWebsite {
+    fetch: (path: string) => Promise<{
+        body: { text: string };
+        location: string | undefined;
+        status: number;
+    }>;
+    visit: (path: string) => Promise<{ errors: { text: string } }>;
+}
 
 type Served = { html: string; status: number };
 
 // hazard: a site whose redirects loop never settles here; the test's timeout ends it, as a browser's redirect limit would.
-export async function served(website: WebsiteSpecification, path: string): Promise<Served> {
+export async function served(website: AuditWebsite, path: string): Promise<Served> {
     let result = await website.fetch(path);
     while (result.location !== undefined) {
         const { pathname, search } = new URL(result.location, 'http://served.test');

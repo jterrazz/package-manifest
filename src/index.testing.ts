@@ -1,5 +1,4 @@
-import type { WebsiteSpecification } from '@jterrazz/test';
-
+import type { AuditWebsite } from './audit/markup.js';
 import { markup, served } from './audit/markup.js';
 import type { SiteDefinition } from './index.js';
 
@@ -19,7 +18,7 @@ export interface AuditRunner {
     test: (name: string, body: () => Promise<void>) => void;
 }
 
-type Rule = (website: WebsiteSpecification, site: SiteDefinition, runner: AuditRunner) => void;
+type Rule = (website: AuditWebsite, site: SiteDefinition, runner: AuditRunner) => void;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     // Stryker disable next-line ConditionalExpression: a JSON primitive read by a key gives undefined, so it is dropped as no Person either way
@@ -64,7 +63,7 @@ function isPresent(value: unknown): boolean {
 const HOMEPAGE = '/';
 
 // invariant: the pages that can carry images are the ones the sitemap lists; a site serving none answers 404 with no `<loc>`, and is audited on its homepage alone.
-async function auditedPages(website: WebsiteSpecification): Promise<string[]> {
+async function auditedPages(website: AuditWebsite): Promise<string[]> {
     const sitemap = await website.fetch('/sitemap.xml');
     const listed = [...sitemap.body.text.matchAll(/<loc>(?<loc>[^<]+)<\/loc>/gu)].map(
         ({ groups }) => {
@@ -242,7 +241,7 @@ const RULES: Rule[] = [
 
 /** The manifest audit: one test per rule, registered with the runner handed in, verifying a rendered site against its declaration. */
 export const audit = {
-    website(website: WebsiteSpecification, site: SiteDefinition, runner: AuditRunner): void {
+    website(website: AuditWebsite, site: SiteDefinition, runner: AuditRunner): void {
         for (const rule of RULES) {
             rule(website, site, runner);
         }
