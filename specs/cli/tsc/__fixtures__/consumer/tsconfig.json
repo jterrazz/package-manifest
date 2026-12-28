@@ -3,7 +3,7 @@
         "module": "nodenext",
         "moduleResolution": "nodenext",
         "noEmit": true,
-        "types": ["node"],
+        "types": ["node", "react"],
         "strict": true,
         "target": "esnext"
     },

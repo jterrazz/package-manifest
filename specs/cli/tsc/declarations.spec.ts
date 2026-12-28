@@ -11,6 +11,7 @@ describe('declarations', () => {
             .link('@jterrazz/manifest', packed())
             .link('@jterrazz/test')
             .link('@types/node')
+            .link('@types/react')
             .link('vitest')
             .link('tsrs')
             .exec('node_modules/tsrs/bin/tsrs --project .');
