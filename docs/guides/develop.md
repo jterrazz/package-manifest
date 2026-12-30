@@ -55,13 +55,16 @@ Keep both entries independent of test packages. The declaration specs compile th
 audit once with a real website handle and once with a small standalone adapter.
 The second case catches even a type-only dependency on a test framework.
 
-## One version is held above what a tool asks for
+## When to remove a dependency override
 
-`overrides` in `package.json` lifts `qs`, because `typed-rest-client`, a part of Stryker, asks for a version with
-a known flaw. Remove it once Stryker, which runs the mutation, brings one that asks for a fixed `qs`.
+Run `npm ls minimatch qs` after installation. Under Stryker, the mutation testing tool, you should see
+`minimatch` 11 and `qs` 6.17 or later.
 
-`npm audit` still names `minimatch` 10. Only version 11 fixes it, and Stryker asks for 10. It reads only this
-repository's own patterns, and none of it is in the published package.
+Stryker requests `minimatch` 10. Its HTTP client, `typed-rest-client`, requests `qs` 6.15.1.
+The two overrides in `package.json` select versions with security fixes.
+
+When a tool requests a fixed version itself, remove its override. Refresh the lockfile and run
+`npm audit` and `make check` to verify the change.
 
 ## Next
 
